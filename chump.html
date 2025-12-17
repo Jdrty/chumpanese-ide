@@ -1,0 +1,1427 @@
+<style>
+  .chump-ide-instance {
+    font-family: 'Courier New', monospace;
+    background: #ffffff;
+    color: #333333;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  
+  .chump-ide-instance * {
+    box-sizing: border-box;
+  }
+  
+  .chump-ide-instance .header {
+    background: #f5f5f5;
+    padding: 18px 20px;
+    border-bottom: 2px solid #e0e0e0;
+    transform: rotate(-0.3deg);
+  }
+  
+  .chump-ide-instance .header h1 {
+    font-size: 23px;
+    color: #d4af37;
+    letter-spacing: 1px;
+    margin: 0;
+  }
+  
+  .chump-ide-instance .container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+  
+  .chump-ide-instance .editor-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid #e0e0e0;
+  }
+  
+  .chump-ide-instance .editor-wrapper {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .chump-ide-instance .line-numbers {
+    background: #f9f9f9;
+    color: #999;
+    padding: 15px 10px;
+    text-align: right;
+    user-select: none;
+    min-width: 50px;
+    overflow: hidden;
+    font-size: 14px;
+    border-right: 1px solid #e0e0e0;
+  }
+  
+  .chump-ide-instance .line-numbers div {
+    line-height: 20px;
+    height: 20px;
+  }
+  
+  .chump-ide-instance .editor-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .chump-ide-instance .code {
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 20px;
+    background: #ffffff;
+    color: #333333;
+    border: none;
+    resize: none;
+    outline: none;
+    overflow: auto;
+    margin: 0;
+  }
+  
+  .chump-ide-instance .controls {
+    padding: 15px;
+    background: #f5f5f5;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  
+  .chump-ide-instance button {
+    background: #d4af37;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+  
+  .chump-ide-instance button:hover {
+    background: #c19b26;
+  }
+  
+  .chump-ide-instance button:disabled {
+    background: #ccc;
+    color: #666;
+    cursor: not-allowed;
+  }
+  
+  .chump-ide-instance.dark-mode button {
+    background: #ffd700;
+    color: #000;
+  }
+  
+  .chump-ide-instance.dark-mode button:hover {
+    background: #ffed4e;
+  }
+  
+  .chump-ide-instance.dark-mode button:disabled {
+    background: #555;
+    color: #888;
+  }
+  
+  .chump-ide-instance .output-section {
+    width: var(--chump-output-width, 600px);
+    min-width: 300px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+  .chump-ide-instance .tabs {
+    display: flex;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .chump-ide-instance .tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    border-right: 1px solid #e0e0e0;
+    background: #f5f5f5;
+    color: #666;
+  }
+  
+  .chump-ide-instance .tab.active {
+    background: #ffffff;
+    color: #d4af37;
+    border-bottom: 2px solid #d4af37;
+  }
+  
+  .chump-ide-instance .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: none;
+  }
+  
+  .chump-ide-instance .tab-content.active {
+    display: block;
+  }
+  
+  .chump-ide-instance .output-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  
+  .chump-ide-instance .output-table th,
+  .chump-ide-instance .output-table td {
+    border: 1px solid #e0e0e0;
+    padding: 8px;
+    text-align: left;
+    font-size: 13px;
+  }
+  
+  .chump-ide-instance .output-table th {
+    background: #f5f5f5;
+    color: #d4af37;
+    font-weight: bold;
+  }
+  
+  .chump-ide-instance .output-table td {
+    background: #ffffff;
+  }
+  
+  .chump-ide-instance .binary {
+    font-family: 'Courier New', monospace;
+    color: #d4af37;
+  }
+  
+  .chump-ide-instance .error {
+    color: #d32f2f;
+    padding: 15px;
+    background: #ffebee;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    border-left: 4px solid #d32f2f;
+  }
+  
+  .chump-ide-instance .success {
+    color: #d4af37;
+    padding: 15px;
+    background: #fff9e6;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    border-left: 4px solid #d4af37;
+  }
+  
+  .chump-ide-instance .map-section {
+    margin-bottom: 20px;
+  }
+  
+  .chump-ide-instance .map-section h3 {
+    color: #d4af37;
+    margin-bottom: 10px;
+    font-size: 16px;
+    margin-top: 0;
+  }
+  
+  .chump-ide-instance .map-item {
+    padding: 6px 10px;
+    background: #f5f5f5;
+    margin-bottom: 4px;
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .chump-ide-instance .copy-btn {
+    background: #ffd700;
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+  
+  .chump-ide-instance .copy-btn:hover {
+    background: #ffed4e;
+  }
+  
+  .chump-ide-instance .ram-cell {
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    padding: 8px;
+    text-align: center;
+    border-radius: 3px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .chump-ide-instance .ram-cell:hover {
+    background: #eeeeee;
+  }
+  
+  .chump-ide-instance .ram-cell input {
+    background: #ffffff;
+    border: 1px solid #d4af37;
+    color: #d4af37;
+    width: 100%;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    padding: 4px;
+    border-radius: 3px;
+  }
+  
+  .chump-ide-instance .ram-cell-addr {
+    color: #999;
+    font-size: 10px;
+  }
+  
+  .chump-ide-instance .ram-cell-value {
+    color: #d4af37;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+  
+  .chump-ide-instance .ram-cell.highlight {
+    background: #fff9e6;
+    border-color: #d4af37;
+  }
+  
+  .chump-ide-instance input[type="range"] {
+    cursor: pointer;
+    accent-color: #d4af37;
+  }
+  
+  .chump-ide-instance .simulator-controls {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+  }
+  
+  .chump-ide-instance .simulator-controls .speed-label {
+    margin-left: auto;
+    color: #666;
+    line-height: 38px;
+  }
+  
+  .chump-ide-instance .simulator-controls .speed-slider {
+    width: 100px;
+  }
+  
+  .chump-ide-instance .current-inst {
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+  }
+  
+  .chump-ide-instance .current-inst-text {
+    color: #999;
+  }
+  
+  .chump-ide-instance .current-inst-addr {
+    color: #d4af37;
+  }
+  
+  .chump-ide-instance .current-inst-details {
+    color: #999;
+    margin-top: 5px;
+  }
+  
+  .chump-ide-instance .ram-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  
+  .chump-ide-instance .help-title {
+    color: #d4af37;
+    margin-bottom: 10px;
+  }
+  
+  .chump-ide-instance .help-section-title {
+    color: #d4af37;
+    margin: 15px 0 10px;
+  }
+  
+  .chump-ide-instance .help-text {
+    margin-bottom: 10px;
+  }
+  
+  .chump-ide-instance .theme-toggle {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .chump-ide-instance .theme-toggle label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 10px;
+  }
+  
+  .chump-ide-instance .theme-toggle input[type="checkbox"] {
+    width: 40px;
+    height: 20px;
+    appearance: none;
+    background: #ccc;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  
+  .chump-ide-instance .theme-toggle input[type="checkbox"]:checked {
+    background: #d4af37;
+  }
+  
+  .chump-ide-instance .theme-toggle input[type="checkbox"]::before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    top: 2px;
+    left: 2px;
+    transition: left 0.3s;
+  }
+  
+  .chump-ide-instance .theme-toggle input[type="checkbox"]:checked::before {
+    left: 22px;
+  }
+  
+  .chump-ide-instance.dark-mode {
+    background: #0a0a0a;
+    color: #e0e0e0;
+  }
+  
+  .chump-ide-instance.dark-mode .header {
+    background: #1a1a1a;
+    border-bottom-color: #2a2a2a;
+  }
+  
+  .chump-ide-instance.dark-mode .header h1 {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .editor-section {
+    border-right-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .line-numbers {
+    background: #2a2a2a;
+    color: #888;
+    border-right-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .code {
+    background: #1a1a1a;
+    color: #e0e0e0;
+  }
+  
+  .chump-ide-instance.dark-mode .controls {
+    background: #2a2a2a;
+    border-top-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .output-section {
+    background: #1a1a1a;
+  }
+  
+  .chump-ide-instance.dark-mode .tabs {
+    background: #2a2a2a;
+    border-bottom-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .tab {
+    border-right-color: #3a3a3a;
+    background: #2a2a2a;
+    color: #888;
+  }
+  
+  .chump-ide-instance.dark-mode .tab.active {
+    background: #1a1a1a;
+    color: #ffd700;
+    border-bottom-color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .output-table th,
+  .chump-ide-instance.dark-mode .output-table td {
+    border-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .output-table th {
+    background: #2a2a2a;
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .output-table td {
+    background: #1a1a1a;
+  }
+  
+  .chump-ide-instance.dark-mode .binary {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .error {
+    color: #ff4444;
+    background: #2a1a1a;
+    border-left-color: #ff4444;
+  }
+  
+  .chump-ide-instance.dark-mode .success {
+    color: #ffd700;
+    background: #2a2410;
+    border-left-color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .map-section h3 {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .map-item {
+    background: #2a2a2a;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell:hover {
+    background: #3a3a3a;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell input {
+    background: #1a1a1a;
+    border-color: #ffd700;
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell-addr {
+    color: #888;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell-value {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .ram-cell.highlight {
+    background: #2a2410;
+    border-color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode input[type="range"] {
+    accent-color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .simulator-controls .speed-label {
+    color: #888;
+  }
+  
+  .chump-ide-instance.dark-mode .current-inst {
+    background: #2a2a2a;
+  }
+  
+  .chump-ide-instance.dark-mode .current-inst-text {
+    color: #888;
+  }
+  
+  .chump-ide-instance.dark-mode .current-inst-addr {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .current-inst-details {
+    color: #888;
+  }
+  
+  .chump-ide-instance.dark-mode .help-title {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .help-section-title {
+    color: #ffd700;
+  }
+  
+  .chump-ide-instance.dark-mode .theme-toggle {
+    background: #2a2a2a;
+  }
+</style>
+
+<script>
+  (function() {
+    'use strict';
+    
+    let instanceCounter = 0;
+    
+    function generateId() {
+      return 'chump-ide-' + (++instanceCounter) + '-' + Date.now();
+    }
+    
+    class CHUMPCompiler {
+      constructor() {
+        this.instructions = [];
+        this.variables = {};
+        this.labels = {};
+        this.lineNumber = 0;
+      }
+
+      compile(source) {
+        this.instructions = [];
+        this.variables = {};
+        this.labels = {};
+        this.lineNumber = 0;
+        this.ramInit = {};
+
+        const lines = source.split('\n');
+        
+        let instructionAddr = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith(';')) continue;
+
+          const varMatch = line.match(/^(\w+):\s*\.var\s+(\d+|IT)/i);
+          if (varMatch) {
+            const [, name, addr] = varMatch;
+            if (addr.toUpperCase() === 'IT') {
+              throw new Error(`Line ${i + 1}: Cannot use IT in .var definition`);
+            }
+            const addrNum = parseInt(addr);
+            if (addrNum < 0 || addrNum > 15) {
+              throw new Error(`Line ${i + 1}: Variable address must be 0-15`);
+            }
+            this.variables[name] = addrNum;
+            continue;
+          }
+          
+          const ramMatch = line.match(/^\.ram\s+(\d+)\s+(\d+)/i);
+          if (ramMatch) {
+            const [, addr, value] = ramMatch;
+            const addrNum = parseInt(addr);
+            const valueNum = parseInt(value);
+            if (addrNum < 0 || addrNum > 15) {
+              throw new Error(`Line ${i + 1}: RAM address must be 0-15`);
+            }
+            if (valueNum < 0 || valueNum > 15) {
+              throw new Error(`Line ${i + 1}: RAM value must be 0-15`);
+            }
+            this.ramInit[addrNum] = valueNum;
+            continue;
+          }
+
+          const labelMatch = line.match(/^(\w+):\s*$/);
+          if (labelMatch) {
+            const [, name] = labelMatch;
+            this.labels[name] = instructionAddr;
+            continue;
+          }
+
+          if (!line.match(/^\w+:\s*\.var/)) {
+            instructionAddr++;
+          }
+        }
+
+        instructionAddr = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith(';')) continue;
+
+          if (line.match(/^(\w+):\s*\.var/) || line.match(/^(\w+):\s*$/) || line.match(/^\.ram/i)) {
+            continue;
+          }
+
+          const codePart = line.split(';')[0].trim();
+          if (!codePart) continue;
+
+          // check if this is binary input
+          const isBinary = codePart.replace(/\s+/g, '').match(/^[01]{8}$/);
+          const inst = this.compileLine(codePart, instructionAddr, i + 1);
+          
+          // if binary, decode it to show chumpanese, i love abstraction this is so easy
+          let displaySource = line;
+          if (isBinary) {
+            const decoded = this.decodeInstruction(inst);
+            displaySource = line + ' ; ' + decoded;
+          }
+          
+          this.instructions.push({
+            address: instructionAddr,
+            line: i + 1,
+            source: line,
+            displaySource: displaySource,
+            machine: inst,
+            binary: this.toBinary(inst),
+            isBinary: !!isBinary
+          });
+          
+          instructionAddr++;
+          if (instructionAddr > 15) {
+            throw new Error(`Line ${i + 1}: Program exceeds 16 instruction limit`);
+          }
+        }
+
+        return {
+          instructions: this.instructions,
+          variables: this.variables,
+          labels: this.labels,
+          ramInit: this.ramInit
+        };
+      }
+
+      compileLine(line, addr, lineNum) {
+        // check if line is binary (8 bits of 0s and 1s, perhaps with spaces, yes yes)
+        const binaryMatch = line.replace(/\s+/g, '').match(/^[01]{8}$/);
+        if (binaryMatch) {
+          // parse binary instruction
+          const binaryStr = binaryMatch[0];
+          const instruction = parseInt(binaryStr, 2);
+          if (instruction < 0 || instruction > 255) {
+            throw new Error(`Line ${lineNum}: Invalid binary instruction '${binaryStr}'`);
+          }
+          return instruction;
+        }
+
+        // otherwise, parse as assembly
+        const parts = line.split(/\s+/);
+        const mnemonic = parts[0].toUpperCase();
+        const operand = parts[1] || null;
+
+        let opcode, operandValue, useMemory;
+
+        switch (mnemonic) {
+          case 'LOAD':
+            opcode = 0b0000;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum);
+            if (useMemory) opcode = 0b0001;
+            break;
+
+          case 'ADD':
+            opcode = 0b0010;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum);
+            if (useMemory) opcode = 0b0011;
+            break;
+
+          case 'SUBTRACT':
+          case 'SUB':
+            opcode = 0b0100;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum);
+            if (useMemory) opcode = 0b0101;
+            break;
+
+          case 'STORETO':
+          case 'STORE':
+            opcode = 0b0110;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum);
+            if (useMemory) opcode = 0b0111;
+            break;
+
+          case 'READ':
+            opcode = 0b1000;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum);
+            if (useMemory) opcode = 0b1001;
+            break;
+
+          case 'GOTO':
+            opcode = 0b1100;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum, true);
+            if (useMemory) opcode = 0b1101;
+            break;
+
+          case 'IFZERO':
+            opcode = 0b1110;
+            [operandValue, useMemory] = this.parseOperand(operand, lineNum, true);
+            if (useMemory) opcode = 0b1111;
+            break;
+
+          default:
+            throw new Error(`Line ${lineNum}: Unknown instruction '${mnemonic}'`);
+        }
+
+        return (opcode << 4) | (operandValue & 0x0F);
+      }
+
+      parseOperand(operand, lineNum, isLabel = false) {
+        if (!operand) {
+          throw new Error(`Line ${lineNum}: Missing operand`);
+        }
+
+        if (operand.toUpperCase() === 'IT') {
+          return [0, true];
+        }
+
+        if (isLabel && this.labels[operand] !== undefined) {
+          return [this.labels[operand], false];
+        }
+
+        if (this.variables[operand] !== undefined) {
+          return [this.variables[operand], false];
+        }
+
+        const num = parseInt(operand);
+        if (isNaN(num)) {
+          throw new Error(`Line ${lineNum}: Invalid operand '${operand}'`);
+        }
+        if (num < 0 || num > 15) {
+          throw new Error(`Line ${lineNum}: Operand must be 0-15, got ${num}`);
+        }
+
+        return [num, false];
+      }
+
+      toBinary(instruction) {
+        return instruction.toString(2).padStart(8, '0');
+      }
+
+      decodeInstruction(instruction) {
+        const opcode = (instruction >> 4) & 0x0F;
+        const operand = instruction & 0x0F;
+        const useMemory = (opcode & 0x01) === 1;
+        const baseOpcode = opcode & 0xFE;
+
+        let mnemonic = '';
+        let operandStr = '';
+
+        switch (baseOpcode) {
+          case 0b0000:
+            mnemonic = 'LOAD';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b0010:
+            mnemonic = 'ADD';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b0100:
+            mnemonic = 'SUBTRACT';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b0110:
+            mnemonic = 'STORETO';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b1000:
+            mnemonic = 'READ';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b1100:
+            mnemonic = 'GOTO';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          case 0b1110:
+            mnemonic = 'IFZERO';
+            operandStr = useMemory ? 'IT' : operand.toString();
+            break;
+          default:
+            return 'UNKNOWN';
+        }
+
+        return mnemonic + ' ' + operandStr;
+      }
+    }
+
+    class CHUMPSimulator {
+      constructor() {
+        this.reset();
+      }
+      
+      reset() {
+        this.acc = 0;
+        this.pc = 0;
+        this.addr = 0;
+        this.ram = new Array(16).fill(0);
+        this.halted = false;
+        this.instructions = [];
+      }
+      
+      load(instructions, ramInit) {
+        this.reset();
+        this.instructions = instructions;
+        
+        if (ramInit) {
+          for (const [addr, value] of Object.entries(ramInit)) {
+            this.ram[parseInt(addr)] = value;
+          }
+        }
+      }
+      
+      step() {
+        if (this.halted || this.pc >= this.instructions.length) {
+          this.halted = true;
+          return false;
+        }
+        
+        const inst = this.instructions[this.pc];
+        const opcode = (inst.machine >> 4) & 0x0F;
+        const operand = inst.machine & 0x0F;
+        
+        switch (opcode) {
+          case 0b0000:
+            this.acc = operand;
+            this.pc++;
+            break;
+          case 0b0001:
+            this.acc = this.ram[this.addr];
+            this.pc++;
+            break;
+          case 0b0010:
+            this.acc = (this.acc + operand) & 0x0F;
+            this.pc++;
+            break;
+          case 0b0011:
+            this.acc = (this.acc + this.ram[this.addr]) & 0x0F;
+            this.pc++;
+            break;
+          case 0b0100:
+            this.acc = (this.acc - operand) & 0x0F;
+            if (this.acc < 0) this.acc += 16;
+            this.pc++;
+            break;
+          case 0b0101:
+            this.acc = (this.acc - this.ram[this.addr]) & 0x0F;
+            if (this.acc < 0) this.acc += 16;
+            this.pc++;
+            break;
+          case 0b0110:
+            this.ram[operand] = this.acc;
+            this.pc++;
+            break;
+          case 0b0111:
+            this.ram[this.addr] = this.acc;
+            this.pc++;
+            break;
+          case 0b1000:
+            this.addr = operand;
+            this.pc++;
+            break;
+          case 0b1001:
+            this.addr = this.ram[this.addr];
+            this.pc++;
+            break;
+          case 0b1100:
+            this.pc = operand;
+            break;
+          case 0b1101:
+            this.pc = this.ram[this.addr];
+            break;
+          case 0b1110:
+            if (this.acc === 0) {
+              this.pc = operand;
+            } else {
+              this.pc++;
+            }
+            break;
+          case 0b1111:
+            if (this.acc === 0) {
+              this.pc = this.ram[this.addr];
+            } else {
+              this.pc++;
+            }
+            break;
+          default:
+            this.halted = true;
+            return false;
+        }
+        
+        return true;
+      }
+      
+      getCurrentInstruction() {
+        if (this.pc >= 0 && this.pc < this.instructions.length) {
+          return this.instructions[this.pc];
+        }
+        return null;
+      }
+    }
+
+    function createCHUMPIDE(container) {
+      if (!container) {
+        throw new Error('Container element is required');
+      }
+
+      if (container._chumpIDEInstance) {
+        return container._chumpIDEInstance;
+      }
+
+      const rootId = container.id || generateId();
+      if (!container.id) {
+        container.id = rootId;
+      }
+      container.className = (container.className ? container.className + ' ' : '') + 'chump-ide-instance';
+
+      const compiler = new CHUMPCompiler();
+      const simulator = new CHUMPSimulator();
+      let lastCompileResult = null;
+      let simRunning = false;
+      let simInterval = null;
+      let editingRamCell = null;
+
+      function qs(selector) {
+        return container.querySelector(selector);
+      }
+
+      function qsa(selector) {
+        return container.querySelectorAll(selector);
+      }
+
+      function createHTML() {
+        return '<div class="header">' +
+          '<h1>CHUMPanese Compiler & IDE</h1>' +
+          '</div>' +
+          '<div class="container">' +
+          '<div class="editor-section">' +
+          '<div class="editor-wrapper">' +
+          '<div class="line-numbers"></div>' +
+          '<div class="editor-container">' +
+          '<textarea class="code" spellcheck="false" placeholder="Enter CHUMPanese assembly code here..."></textarea>' +
+          '</div>' +
+          '</div>' +
+          '<div class="controls">' +
+          '<button class="compile-btn">Compile</button>' +
+          '<button class="copy-btn" disabled>Copy Machine Code</button>' +
+          '</div>' +
+          '</div>' +
+          '<div class="output-section">' +
+          '<div class="tabs">' +
+          '<div class="tab active" data-tab="machine">Machine Code</div>' +
+          '<div class="tab" data-tab="maps">Labels & Variables</div>' +
+          '<div class="tab" data-tab="simulator">Simulator</div>' +
+          '<div class="tab" data-tab="help">Help</div>' +
+          '</div>' +
+          '<div class="tab-content active" data-tab="machine">' +
+          '<div class="compile-output"></div>' +
+          '</div>' +
+          '<div class="tab-content" data-tab="maps">' +
+          '<div class="maps-output"></div>' +
+          '</div>' +
+          '<div class="tab-content" data-tab="simulator">' +
+          '<div class="simulator-controls">' +
+          '<button class="sim-step-btn" disabled>Step</button>' +
+          '<button class="sim-run-btn" disabled>Run</button>' +
+          '<button class="sim-reset-btn" disabled>Reset</button>' +
+          '<span class="speed-label">Speed:</span>' +
+          '<input type="range" class="speed-slider" min="1" max="20" value="5" disabled>' +
+          '</div>' +
+          '<div class="map-section">' +
+          '<h3>Registers</h3>' +
+          '<div class="map-item">' +
+          '<span>Accumulator (ACC)</span>' +
+          '<span class="sim-acc">0</span>' +
+          '</div>' +
+          '<div class="map-item">' +
+          '<span>Program Counter (PC)</span>' +
+          '<span class="sim-pc">0</span>' +
+          '</div>' +
+          '<div class="map-item">' +
+          '<span>Address Register (ADDR)</span>' +
+          '<span class="sim-addr">0</span>' +
+          '</div>' +
+          '<div class="map-item">' +
+          '<span>Status</span>' +
+          '<span class="sim-status">Not Running</span>' +
+          '</div>' +
+          '</div>' +
+          '<div class="map-section">' +
+          '<h3>Current Instruction</h3>' +
+          '<div class="current-inst">' +
+          '<div class="current-inst-text">No instruction loaded</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="map-section">' +
+          '<h3>RAM (0-15)</h3>' +
+          '<div class="ram-grid"></div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="tab-content" data-tab="help">' +
+          '<h3 class="help-title">CHUMPanese Instructions</h3>' +
+          '<table class="output-table">' +
+          '<tr><th>Mnemonic</th><th>Description</th></tr>' +
+          '<tr><td>LOAD const</td><td>Load constant into accumulator</td></tr>' +
+          '<tr><td>LOAD IT</td><td>Load from memory (use after READ)</td></tr>' +
+          '<tr><td>ADD const</td><td>Add constant to accumulator</td></tr>' +
+          '<tr><td>ADD IT</td><td>Add from memory (use after READ)</td></tr>' +
+          '<tr><td>SUBTRACT const</td><td>Subtract constant from accumulator</td></tr>' +
+          '<tr><td>SUBTRACT IT</td><td>Subtract from memory (use after READ)</td></tr>' +
+          '<tr><td>STORETO addr</td><td>Store accumulator to address</td></tr>' +
+          '<tr><td>STORETO IT</td><td>Store to memory (use after READ)</td></tr>' +
+          '<tr><td>READ addr</td><td>Load address into address register</td></tr>' +
+          '<tr><td>READ IT</td><td>Load address from memory</td></tr>' +
+          '<tr><td>GOTO addr</td><td>Jump to address</td></tr>' +
+          '<tr><td>GOTO IT</td><td>Jump to address in memory</td></tr>' +
+          '<tr><td>IFZERO addr</td><td>Jump to address if accumulator is 0</td></tr>' +
+          '<tr><td>IFZERO IT</td><td>Jump to address in memory if acc is 0</td></tr>' +
+          '</table>' +
+          '<h3 class="help-section-title">Directives</h3>' +
+          '<p class="help-text">Variables: <code>name: .var address</code> (0-15)</p>' +
+          '<p class="help-text">RAM Init: <code>.ram address value</code> (both 0-15)</p>' +
+          '<p class="help-text">Labels: <code>name:</code> (marks instruction address)</p>' +
+          '<p class="help-text">Comments: Start line with <code>;</code></p>' +
+          '<h3 class="help-section-title">Binary Input</h3>' +
+          '<p class="help-text">You can write instructions directly in binary (8 bits).</p>' +
+          '<p class="help-text">Example: <code>11000000</code> is equivalent to <code>GOTO 0</code></p>' +
+          '<p class="help-text">Format: 4-bit opcode + 4-bit operand (e.g., <code>1100 0000</code> or <code>11000000</code>)</p>' +
+          '<p class="help-text">Binary and assembly can be mixed in the same program.</p>' +
+          '<div class="theme-toggle">' +
+          '<label>' +
+          '<span>Dark Mode</span>' +
+          '<input type="checkbox" class="theme-toggle-checkbox">' +
+          '</label>' +
+          '</div>' +
+          '</div>' +
+          '</div>' +
+          '</div>';
+      }
+
+      container.innerHTML = createHTML();
+
+      const codeEl = qs('.code');
+      const lineNumbersEl = qs('.line-numbers');
+      const compileBtn = qs('.compile-btn');
+      const copyMachineBtn = qs('.copy-btn');
+      const compileOutput = qs('.compile-output');
+      const mapsOutput = qs('.maps-output');
+      const simStepBtn = qs('.sim-step-btn');
+      const simRunBtn = qs('.sim-run-btn');
+      const simResetBtn = qs('.sim-reset-btn');
+      const speedSlider = qs('.speed-slider');
+      const simAcc = qs('.sim-acc');
+      const simPc = qs('.sim-pc');
+      const simAddr = qs('.sim-addr');
+      const simStatus = qs('.sim-status');
+      const simCurrentInst = qs('.current-inst');
+      const simRam = qs('.ram-grid');
+      const themeToggle = qs('.theme-toggle-checkbox');
+
+      function toggleDarkMode(enabled) {
+        if (enabled) {
+          container.classList.add('dark-mode');
+        } else {
+          container.classList.remove('dark-mode');
+        }
+        updateSimulatorDisplay();
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener('change', function() {
+          toggleDarkMode(this.checked);
+        });
+      }
+
+      function updateLineNumbers() {
+        const lines = codeEl.value.split('\n');
+        lineNumbersEl.innerHTML = lines.map(function(_, i) {
+          return '<div>' + (i + 1) + '</div>';
+        }).join('');
+      }
+
+      codeEl.addEventListener('input', updateLineNumbers);
+      codeEl.addEventListener('scroll', function() {
+        lineNumbersEl.scrollTop = codeEl.scrollTop;
+      });
+
+      qsa('.tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          const tabName = this.getAttribute('data-tab');
+          qsa('.tab').forEach(function(t) { t.classList.remove('active'); });
+          qsa('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+          this.classList.add('active');
+          qs('.tab-content[data-tab="' + tabName + '"]').classList.add('active');
+        });
+      });
+
+      function updateSimulatorDisplay() {
+        simAcc.textContent = simulator.acc + ' (' + simulator.acc.toString(2).padStart(4, '0') + ')';
+        simPc.textContent = simulator.pc + ' (' + simulator.pc.toString(2).padStart(4, '0') + ')';
+        simAddr.textContent = simulator.addr + ' (' + simulator.addr.toString(2).padStart(4, '0') + ')';
+        simStatus.textContent = simulator.halted ? 'Halted' : 'Running';
+        const isDarkMode = container.classList.contains('dark-mode');
+        simStatus.style.color = simulator.halted ? '#ff4444' : (isDarkMode ? '#ffd700' : '#d4af37');
+        
+        const inst = simulator.getCurrentInstruction();
+        if (inst) {
+          const sourceDisplay = inst.displaySource || inst.source;
+          simCurrentInst.innerHTML = 
+            '<div class="current-inst-addr">Address ' + inst.address + ': ' + sourceDisplay + '</div>' +
+            '<div class="current-inst-details">Binary: ' + inst.binary + ' | Hex: ' + inst.machine.toString(16).padStart(2, '0').toUpperCase() + '</div>';
+        } else {
+          simCurrentInst.innerHTML = '<div class="current-inst-text">Program ended</div>';
+        }
+        
+        simRam.innerHTML = simulator.ram.map(function(val, i) {
+          const isEditing = editingRamCell === i;
+          const isHighlighted = i === simulator.addr;
+          if (isEditing) {
+            return '<div class="ram-cell' + (isHighlighted ? ' highlight' : '') + '">' +
+              '<div class="ram-cell-addr">[' + i + ']</div>' +
+              '<input type="text" class="ram-input" data-index="' + i + '" value="' + val + '" maxlength="2" />' +
+              '</div>';
+          }
+          return '<div class="ram-cell' + (isHighlighted ? ' highlight' : '') + '" data-index="' + i + '">' +
+            '<div class="ram-cell-addr">[' + i + ']</div>' +
+            '<div class="ram-cell-value">' + val + '</div>' +
+            '</div>';
+        }).join('');
+        
+        qsa('.ram-cell[data-index]').forEach(function(cell) {
+          if (!cell.querySelector('input')) {
+            cell.addEventListener('click', function() {
+              const index = parseInt(this.getAttribute('data-index'));
+              editingRamCell = index;
+              updateSimulatorDisplay();
+              const input = qs('.ram-input[data-index="' + index + '"]');
+              if (input) {
+                input.focus();
+                input.select();
+              }
+            });
+          }
+        });
+
+        qsa('.ram-input').forEach(function(input) {
+          const index = parseInt(input.getAttribute('data-index'));
+          input.addEventListener('blur', function() {
+            let val = parseInt(this.value);
+            if (isNaN(val) || val < 0 || val > 15) {
+              val = 0;
+            }
+            simulator.ram[index] = val;
+            editingRamCell = null;
+            updateSimulatorDisplay();
+          });
+          input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+              this.blur();
+            } else if (e.key === 'Escape') {
+              editingRamCell = null;
+              updateSimulatorDisplay();
+            }
+          });
+        });
+        
+        if (simulator.halted) {
+          simStepBtn.disabled = true;
+          simRunBtn.disabled = true;
+          simRunBtn.textContent = 'Run';
+          if (simInterval) {
+            clearInterval(simInterval);
+            simInterval = null;
+          }
+          simRunning = false;
+        }
+      }
+
+      compileBtn.addEventListener('click', function() {
+        try {
+          const result = compiler.compile(codeEl.value);
+          lastCompileResult = result;
+          
+          let html = '<div class="success">Compilation successful!</div>';
+          
+          if (result.instructions.length === 0) {
+            const textColor = container.classList.contains('dark-mode') ? '#888' : '#999';
+            html += '<p style="color: ' + textColor + ';">No instructions to compile.</p>';
+          } else {
+            html += '<table class="output-table">';
+            html += '<tr><th>Addr</th><th>Binary</th><th>Hex</th><th>Source</th></tr>';
+            
+            result.instructions.forEach(function(inst) {
+              const hex = inst.machine.toString(16).toUpperCase().padStart(2, '0');
+              const sourceDisplay = inst.displaySource || inst.source;
+              html += '<tr>' +
+                '<td>' + inst.address.toString(2).padStart(4, '0') + '</td>' +
+                '<td class="binary">' + inst.binary + '</td>' +
+                '<td>' + hex + '</td>' +
+                '<td>' + sourceDisplay + '</td>' +
+                '</tr>';
+            });
+            
+            html += '</table>';
+          }
+          
+          compileOutput.innerHTML = html;
+          
+          let mapsHtml = '';
+          
+          if (Object.keys(result.labels).length > 0) {
+            mapsHtml += '<div class="map-section"><h3>Labels</h3>';
+            Object.entries(result.labels).forEach(function(entry) {
+              const name = entry[0];
+              const addr = entry[1];
+              mapsHtml += '<div class="map-item">' +
+                '<span>' + name + '</span>' +
+                '<span>' + addr + ' (' + addr.toString(2).padStart(4, '0') + ')</span>' +
+                '</div>';
+            });
+            mapsHtml += '</div>';
+          }
+          
+          if (Object.keys(result.variables).length > 0) {
+            mapsHtml += '<div class="map-section"><h3>Variables</h3>';
+            Object.entries(result.variables).forEach(function(entry) {
+              const name = entry[0];
+              const addr = entry[1];
+              mapsHtml += '<div class="map-item">' +
+                '<span>' + name + '</span>' +
+                '<span>RAM[' + addr + '] (' + addr.toString(2).padStart(4, '0') + ')</span>' +
+                '</div>';
+            });
+            mapsHtml += '</div>';
+          }
+          
+          if (!mapsHtml) {
+            const textColor = container.classList.contains('dark-mode') ? '#888' : '#999';
+            mapsHtml = '<p style="color: ' + textColor + ';">No labels or variables defined.</p>';
+          }
+          
+          mapsOutput.innerHTML = mapsHtml;
+          copyMachineBtn.disabled = false;
+          
+          simulator.load(result.instructions, result.ramInit);
+          simStepBtn.disabled = false;
+          simRunBtn.disabled = false;
+          simResetBtn.disabled = false;
+          speedSlider.disabled = false;
+          updateSimulatorDisplay();
+          
+        } catch (e) {
+          compileOutput.innerHTML = '<div class="error">' + e.message + '</div>';
+          mapsOutput.innerHTML = '';
+          copyMachineBtn.disabled = true;
+          lastCompileResult = null;
+          
+          simStepBtn.disabled = true;
+          simRunBtn.disabled = true;
+          simResetBtn.disabled = true;
+          speedSlider.disabled = true;
+        }
+      });
+
+      simStepBtn.addEventListener('click', function() {
+        if (!simulator.halted) {
+          simulator.step();
+          updateSimulatorDisplay();
+        }
+      });
+
+      simRunBtn.addEventListener('click', function() {
+        if (simRunning) {
+          clearInterval(simInterval);
+          simInterval = null;
+          simRunning = false;
+          simRunBtn.textContent = 'Run';
+        } else {
+          simRunning = true;
+          simRunBtn.textContent = 'Pause';
+          const speed = parseInt(speedSlider.value);
+          const delay = 1100 - (speed * 100);
+          
+          simInterval = setInterval(function() {
+            if (simulator.halted) {
+              clearInterval(simInterval);
+              simInterval = null;
+              simRunning = false;
+              simRunBtn.textContent = 'Run';
+              updateSimulatorDisplay();
+            } else {
+              simulator.step();
+              updateSimulatorDisplay();
+            }
+          }, delay);
+        }
+      });
+
+      simResetBtn.addEventListener('click', function() {
+        if (simInterval) {
+          clearInterval(simInterval);
+          simInterval = null;
+        }
+        simRunning = false;
+        simRunBtn.textContent = 'Run';
+        
+        if (lastCompileResult) {
+          simulator.load(lastCompileResult.instructions, lastCompileResult.ramInit);
+          simStepBtn.disabled = false;
+          simRunBtn.disabled = false;
+          updateSimulatorDisplay();
+        }
+      });
+
+      speedSlider.addEventListener('input', function() {
+        if (simRunning) {
+          clearInterval(simInterval);
+          const speed = parseInt(this.value);
+          const delay = 1100 - (speed * 100);
+          
+          simInterval = setInterval(function() {
+            if (simulator.halted) {
+              clearInterval(simInterval);
+              simInterval = null;
+              simRunning = false;
+              simRunBtn.textContent = 'Run';
+              updateSimulatorDisplay();
+            } else {
+              simulator.step();
+              updateSimulatorDisplay();
+            }
+          }, delay);
+        }
+      });
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function() {
+            return false;
+          });
+        }
+        return Promise.resolve(false);
+      }
+
+      copyMachineBtn.addEventListener('click', function() {
+        if (!lastCompileResult) return;
+        
+        const machineCode = lastCompileResult.instructions
+          .map(function(inst) { return inst.binary; })
+          .join('\n');
+        
+        copyToClipboard(machineCode).then(function(success) {
+          if (success) {
+            const origText = copyMachineBtn.textContent;
+            copyMachineBtn.textContent = 'Copied!';
+            setTimeout(function() {
+              copyMachineBtn.textContent = origText;
+            }, 2000);
+          } else {
+            copyMachineBtn.textContent = 'Copy unavailable';
+            setTimeout(function() {
+              copyMachineBtn.textContent = 'Copy Machine Code';
+            }, 2000);
+          }
+        });
+      });
+
+      updateLineNumbers();
+
+      const api = {
+        getCode: function() { return codeEl.value; },
+        setCode: function(code) { codeEl.value = code; updateLineNumbers(); },
+        compile: function() { compileBtn.click(); },
+        getResult: function() { return lastCompileResult; }
+      };
+
+      container._chumpIDEInstance = api;
+      return api;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.createCHUMPIDE = createCHUMPIDE;
+    }
+  })();
+</script>

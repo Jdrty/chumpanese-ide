@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHUMP IDE Test Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    
+    .test-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .description {
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+    
+    .ide-container {
+      margin-bottom: 40px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .ide-label {
+      background: #333;
+      color: white;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    .ide-wrapper {
+      height: 700px;
+    }
+    
+    .controls {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .controls button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .controls button:hover {
+      background: #45a049;
+    }
+    
+    .controls button.secondary {
+      background: #2196F3;
+    }
+    
+    .controls button.secondary:hover {
+      background: #0b7dda;
+    }
+    
+    .status {
+      margin-top: 10px;
+      padding: 10px;
+      background: #e3f2fd;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #1976d2;
+    }
+    
+    .code-example {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>CHUMP IDE Embed Test</h1>
+    <p class="description">
+    </p>
+    
+    <div class="controls">
+      <button onclick="loadIDE1()">Initialize IDE 1</button>
+      <button onclick="loadIDE2()">Initialize IDE 2</button>
+      <button onclick="loadBoth()" class="secondary">Initialize Both</button>
+      <button onclick="setExampleCode()" class="secondary">Load Example Code</button>
+      <div class="status" id="status">Ready. Click buttons to initialize IDE instances.</div>
+    </div>
+    
+    <div class="ide-container">
+      <div class="ide-label">IDE Instance 1</div>
+      <div id="ide1" class="ide-wrapper"></div>
+    </div>
+    
+    <div class="ide-container">
+      <div class="ide-label">IDE Instance 2</div>
+      <div id="ide2" class="ide-wrapper"></div>
+    </div>
+  </div>
+
+  <!-- method 1: load fragment via fetch -->
+  <script>
+    let ide1Instance = null;
+    let ide2Instance = null;
+    
+    function updateStatus(message) {
+      const statusEl = document.getElementById('status');
+      if (statusEl) {
+        statusEl.textContent = message;
+      }
+    }
+    
+    // load the CHUMP IDE fragment
+    function loadCHUMPFragment() {
+      return fetch('chump.html')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Failed to load chump.html');
+          }
+          return response.text();
+        })
+        .then(html => {
+          // create a temporary container to parse the fragment
+          const temp = document.createElement('div');
+          temp.innerHTML = html;
+          
+          // extract and inject styles
+          const styles = temp.querySelectorAll('style');
+          styles.forEach(style => {
+            const newStyle = document.createElement('style');
+            newStyle.textContent = style.textContent;
+            document.head.appendChild(newStyle);
+          });
+          
+          // extract and execute scripts
+          const scripts = temp.querySelectorAll('script');
+          scripts.forEach(scriptEl => {
+            const newScript = document.createElement('script');
+            newScript.textContent = scriptEl.textContent;
+            document.head.appendChild(newScript);
+          });
+          
+          // verify the function is available
+          if (typeof createCHUMPIDE === 'undefined') {
+            throw new Error('createCHUMPIDE function not found after loading fragment');
+          }
+          
+          updateStatus('CHUMP IDE fragment loaded successfully');
+        })
+        .catch(error => {
+          console.error('Error loading CHUMP IDE fragment:', error);
+          updateStatus('Error loading IDE fragment: ' + error.message);
+        });
+    }
+    
+    function loadIDE1() {
+      if (!window.createCHUMPIDE) {
+        updateStatus('Please wait for fragment to load...');
+        loadCHUMPFragment().then(() => {
+          if (window.createCHUMPIDE) {
+            initializeIDE1();
+          }
+        });
+        return;
+      }
+      
+      if (ide1Instance) {
+        updateStatus('IDE 1 already initialized');
+        return;
+      }
+      
+      initializeIDE1();
+    }
+    
+    function initializeIDE1() {
+      try {
+        const container = document.getElementById('ide1');
+        if (!container) {
+          throw new Error('Container ide1 not found');
+        }
+        ide1Instance = createCHUMPIDE(container);
+        updateStatus('IDE 1 initialized successfully');
+      } catch (error) {
+        updateStatus('Error initializing IDE 1: ' + error.message);
+        console.error(error);
+      }
+    }
+    
+    function loadIDE2() {
+      if (!window.createCHUMPIDE) {
+        updateStatus('Please wait for fragment to load...');
+        loadCHUMPFragment().then(() => {
+          if (window.createCHUMPIDE) {
+            initializeIDE2();
+          }
+        });
+        return;
+      }
+      
+      if (ide2Instance) {
+        updateStatus('IDE 2 already initialized');
+        return;
+      }
+      
+      initializeIDE2();
+    }
+    
+    function initializeIDE2() {
+      try {
+        const container = document.getElementById('ide2');
+        if (!container) {
+          throw new Error('Container ide2 not found');
+        }
+        ide2Instance = createCHUMPIDE(container);
+        updateStatus('IDE 2 initialized successfully');
+      } catch (error) {
+        updateStatus('Error initializing IDE 2: ' + error.message);
+        console.error(error);
+      }
+    }
+    
+    function loadBoth() {
+      if (!window.createCHUMPIDE) {
+        updateStatus('Loading fragment, then initializing both...');
+        loadCHUMPFragment().then(() => {
+          if (window.createCHUMPIDE) {
+            initializeIDE1();
+            initializeIDE2();
+            updateStatus('Both IDE instances initialized');
+          }
+        });
+        return;
+      }
+      
+      initializeIDE1();
+      initializeIDE2();
+      updateStatus('Both IDE instances initialized');
+    }
+    
+    function setExampleCode() {
+      const exampleCode = `; PROJECT   : CHUMP Showcase
+; PURPOSE   : Shows the repeated addition of 1 into the accumulator
+; AUTHOR    : David Feinberg
+
+READ 2
+LOAD IT
+ADD 1
+STORETO 2
+GOTO 0`;
+
+      if (ide1Instance) {
+        ide1Instance.setCode(exampleCode);
+        updateStatus('Example code loaded into IDE 1');
+      } else if (ide2Instance) {
+        ide2Instance.setCode(exampleCode);
+        updateStatus('Example code loaded into IDE 2');
+      } else {
+        updateStatus('Please initialize an IDE instance first');
+      }
+    }
+    
+    // auto-load fragment on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      updateStatus('Loading CHUMP IDE fragment...');
+      loadCHUMPFragment();
+    });
+  </script>
+  
+  <!-- 
+  alternative Method 2: inline the fragment directly
+  to use this method, copy the entire contents of chump.html and paste it here:
+  
+  <style>
+    ... (paste styles from chump.html) ...
+  </style>
+  <script>
+    ... (paste script from chump.html) ...
+  </script>
+  
+  then you can directly call createCHUMPIDE() without fetch.
+  -->
+</body>
+</html>

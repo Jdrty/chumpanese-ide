@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHUMP IDE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    #chump-container {
+      width: 100%;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="chump-container"></div>
+
+  <script>
+    // load the CHUMP IDE fragment
+    fetch('chump.html')
+      .then(response => response.text())
+      .then(html => {
+        // create a temporary container to parse the fragment
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+        
+        // extract and inject styles
+        const styles = temp.querySelectorAll('style');
+        styles.forEach(style => {
+          document.head.appendChild(style);
+        });
+        
+        // extract and execute scripts
+        const scripts = temp.querySelectorAll('script');
+        scripts.forEach(scriptEl => {
+          const newScript = document.createElement('script');
+          newScript.textContent = scriptEl.textContent;
+          document.head.appendChild(newScript);
+        });
+        
+        // initialize the IDE once the script is loaded
+        if (typeof createCHUMPIDE !== 'undefined') {
+          const container = document.getElementById('chump-container');
+          createCHUMPIDE(container);
+        } else {
+          // wait a bit for script to execute
+          setTimeout(() => {
+            if (typeof createCHUMPIDE !== 'undefined') {
+              const container = document.getElementById('chump-container');
+              createCHUMPIDE(container);
+            } else {
+              console.error('createCHUMPIDE function not found');
+            }
+          }, 100);
+        }
+      })
+      .catch(error => {
+        console.error('Error loading CHUMP IDE fragment:', error);
+        document.getElementById('chump-container').innerHTML = 
+          '<div style="padding: 20px; color: red;">Error loading IDE: ' + error.message + '</div>';
+      });
+  </script>
+</body>
+</html>
+
